@@ -1,0 +1,325 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Kahve Gözlerin</title>
+  <style>
+    :root{
+      --navy:#050b17;          /* koyu lacivert */
+      --navy2:#071428;
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.70);
+      --card:rgba(7,20,40,.18); /* daha saydam kart */
+      --stroke:rgba(255,255,255,.18);
+      --shadow:0 18px 60px rgba(0,0,0,.55);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0}
+    body{
+      font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+      background: radial-gradient(1200px 800px at 50% 35%, var(--navy2), var(--navy));
+      color:var(--text);
+      overflow:hidden; /* scroll yok */
+    }
+
+    /* ortak tam ekran */
+    .screen{
+      position:fixed; inset:0;
+      display:flex; align-items:center; justify-content:center;
+    }
+
+    /* ŞİFRE EKRANI: GÖZ YOK */
+    #lock{
+      background: radial-gradient(1000px 700px at 50% 40%, #0a1d38, var(--navy));
+    }
+    .lockCard{
+      width:min(760px, 92vw);
+      height:min(360px, 70vh);
+      border-radius:28px;
+      background:rgba(255,255,255,.06);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      padding:24px 20px;
+      text-align:center;
+    }
+    .lockTitle{
+      font-size:clamp(28px, 3vw, 40px);
+      letter-spacing:.4px;
+      margin:0;
+    }
+    .lockSub{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+    }
+    .row{
+      display:flex; gap:10px; align-items:center; justify-content:center;
+      width:min(520px, 92%);
+      margin-top:8px;
+    }
+    input{
+      flex:1;
+      height:44px;
+      padding:0 14px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.18);
+      background:rgba(0,0,0,.20);
+      color:var(--text);
+      outline:none;
+      font-size:15px;
+    }
+    button{
+      height:44px;
+      padding:0 16px;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      cursor:pointer;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    button:hover{ background:rgba(255,255,255,.12); }
+    .err{ min-height:18px; color:#ffb3b3; font-size:13px; }
+
+    /* ANA EKRAN: GÖZLER FULL + LACİVERT VİNYET */
+    #main{
+      display:none;
+      background: var(--navy);
+    }
+    #main::before{
+      content:"";
+      position:absolute; inset:0;
+      background:url("eyes.jpg") center/cover no-repeat;
+      filter: contrast(1.06) saturate(0.95) brightness(1.05);
+      transform: scale(1.02);
+    }
+    /* lacivert vinyet: gözü net bırak, kenarı yumuşat */
+    #main::after{
+      content:"";
+      position:absolute; inset:0;
+      background:
+        radial-gradient(900px 520px at 50% 40%, rgba(5,11,23,.08), rgba(5,11,23,.58)),
+        linear-gradient(to bottom, rgba(5,11,23,.30), rgba(5,11,23,.34));
+      pointer-events:none;
+    }
+
+    .card{
+      position:relative;
+      width:min(860px, 92vw);
+      height:min(620px, 86vh);
+      border-radius:34px;
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border:1px solid var(--stroke);
+      box-shadow: var(--shadow);
+      padding: clamp(18px, 3vw, 28px);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      text-align:center;
+    }
+
+    .poem{
+      width:min(560px, 92%);
+      margin:0 auto;
+      line-height:1.55;
+      font-size: clamp(13.5px, 1.35vw, 16px);
+      letter-spacing:.15px;
+      color:rgba(255,255,255,.92);
+      text-shadow:0 2px 20px rgba(0,0,0,.55);
+    }
+    .poem p{ margin:0; }
+    .sp{ height:clamp(10px, 1.4vh, 18px); } /* paragraf arası */
+
+    .signature{
+      margin-top:8px;
+      font-size:clamp(16px, 1.8vw, 22px);
+      opacity:.95;
+    }
+
+    .audioBar{
+      display:flex; flex-direction:column; align-items:center; gap:10px;
+      margin-top:2px;
+    }
+    .tiny{
+      font-size:12px; color:rgba(255,255,255,.65);
+    }
+    .playBtn{
+      height:42px;
+      padding:0 20px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.22);
+      background:rgba(255,255,255,.08);
+      color:var(--text);
+      cursor:pointer;
+      box-shadow:0 10px 24px rgba(0,0,0,.35);
+    }
+    .playBtn:hover{ background:rgba(255,255,255,.12); }
+
+    /* küçük ekranlarda taşmayı engelle: metni otomatik küçült */
+    @media (max-height: 680px){
+      .card{ height: 92vh; }
+      .poem{ font-size: clamp(12.5px, 1.2vw, 15px); line-height:1.5; }
+      .sp{ height: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Şifre -->
+  <section class="screen" id="lock" aria-label="Şifre">
+    <div class="lockCard">
+      <h1 class="lockTitle">Şifre</h1>
+      <p class="lockSub">Devam etmek için yaz.</p>
+
+      <div class="row">
+        <input id="pw" type="password" placeholder="Şifreyi yaz..." autocomplete="off" />
+        <button id="enter">Devam</button>
+      </div>
+
+      <div class="err" id="err"></div>
+    </div>
+  </section>
+
+  <!-- Ana sayfa -->
+  <section class="screen" id="main" aria-label="Mektup">
+    <div class="card">
+      <div class="poem" aria-label="Metin">
+        <p>21 Şubat’ta başladı aslında her şey…</p>
+        <p>Bu yolculuk, bu macera, bu aşk, bu sevgi, bu sevda…</p>
+        <p>Her şey iki çift gözle başladı.</p>
+
+        <div class="sp"></div>
+
+        <p>Bazıları için bir çift göz sadece görmek için çalışan bir organdır.</p>
+        <p>Ama bazen kader iki insanı bir araya getirir ve o gözler bir yaşam kaynağına dönüşür.</p>
+        <p>Bazen sabahın güneşi olur,</p>
+        <p>bazen geceleri yakılan küçük bir gece lambası…</p>
+
+        <div class="sp"></div>
+
+        <p>Gözler kapanır sanırsın,</p>
+        <p>ama bir çift gözü görmek için göz kapaklarını kapatsan bile</p>
+        <p>kalbin onları izlemeye, düşünmeye devam eder.</p>
+        <p>Onun için nefes alır,</p>
+        <p>onun için atar.</p>
+
+        <div class="sp"></div>
+
+        <p>Bazen bir çift göz;</p>
+        <p>çabalamak demektir,</p>
+        <p>uğraşmak, emek vermek,</p>
+        <p>tırnaklarınla kazımak,</p>
+        <p>ağlamak, gülmek, âşık olmak demektir.</p>
+
+        <div class="sp"></div>
+
+        <p>Bir insan, bir çift göze bakarak anlar aslında her şeyi…</p>
+        <p>Hislerini, duygularını, mimiklerini,</p>
+        <p>ağzından çıkmayanları bile gözlerinden okur.</p>
+
+        <div class="sp"></div>
+
+        <p>İşte bu yüzden gözler bu kadar önemlidir sevgilim.</p>
+
+        <div class="sp"></div>
+
+        <p>Ve işte bu da benim hikâyem…</p>
+        <p>Ben bir çift kahve göze tutuldum.</p>
+        <p>Çünkü o kahve gözlerde kendimi buldum.</p>
+        <p>İyi ki de tutuldum.</p>
+
+        <div class="signature">Kahve Gözlerine Âşığım.</div>
+      </div>
+
+      <div class="audioBar">
+        <button class="playBtn" id="play">Çal</button>
+        <div class="tiny" id="status">Müzik butona basınca başlar (14. saniye).</div>
+      </div>
+    </div>
+  </section>
+
+  <audio id="audio" preload="auto" src="music.m4a"></audio>
+
+  <script>
+    const PASS = "kahvegozlerineasigim";
+
+    const lock = document.getElementById("lock");
+    const main = document.getElementById("main");
+    const pw = document.getElementById("pw");
+    const enter = document.getElementById("enter");
+    const err = document.getElementById("err");
+
+    function unlock(){
+      err.textContent = "";
+      lock.style.display = "none";
+      main.style.display = "flex";
+      // ana sayfaya geçince otomatik müzik yok: sadece butonla
+    }
+
+    function tryPass(){
+      const v = (pw.value || "").trim();
+      if(v === PASS) return unlock();
+      err.textContent = "Şifre yanlış.";
+      pw.focus();
+      pw.select();
+    }
+
+    enter.addEventListener("click", tryPass);
+    pw.addEventListener("keydown", (e)=>{ if(e.key==="Enter") tryPass(); });
+
+    // müzik
+    const audio = document.getElementById("audio");
+    const playBtn = document.getElementById("play");
+    const status = document.getElementById("status");
+    let playing = false;
+
+    function setLabel(){
+      playBtn.textContent = playing ? "Durdur" : "Çal";
+      status.textContent = playing ? "Çalıyor…" : "Müzik butona basınca başlar (14. saniye).";
+    }
+
+    playBtn.addEventListener("click", async ()=>{
+      try{
+        if(!playing){
+          // 14. saniyeden başlat
+          if (isFinite(audio.duration) || audio.readyState >= 1){
+            audio.currentTime = 14;
+          } else {
+            // metadata gelince ayarla
+            audio.addEventListener("loadedmetadata", ()=>{ audio.currentTime = 14; }, { once:true });
+          }
+          await audio.play();
+          playing = true;
+        } else {
+          audio.pause();
+          playing = false;
+        }
+        setLabel();
+      }catch(e){
+        status.textContent = "Tarayıcı müziği engelledi. Tekrar 'Çal'a bas.";
+      }
+    });
+
+    audio.addEventListener("ended", ()=>{ playing=false; setLabel(); });
+
+    // güvenlik: açılışta hep kilit ekranı
+    lock.style.display = "flex";
+    main.style.display = "none";
+    setLabel();
+    pw.focus();
+  </script>
+</body>
+</html>
